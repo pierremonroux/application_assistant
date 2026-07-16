@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+
+# Generated resumes and cover letters may contain personal data.
+resume_history/
+resume_history.json
+experiences_desc.json
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# Local notes
+notes.local.*

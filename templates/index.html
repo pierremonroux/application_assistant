@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .card { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem 1.1rem; }
+    .label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9ca3af; margin-bottom: 0.5rem; display: block; }
+    .row { display: grid; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .row-2 { grid-template-columns: 1fr 1fr; }
+    .opt { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.5rem; border-radius: 6px; cursor: pointer; transition: background 0.12s; }
+    .opt:hover { background: #f9fafb; }
+    .opt input { accent-color: #1d4ed8; flex-shrink: 0; }
+    .opt-text { font-size: 0.8rem; color: #374151; }
+    .opt-sub  { font-size: 0.7rem; color: #9ca3af; }
+    .proj-grid { display: grid; grid-template-columns: 1fr; gap: 0.15rem; }
+    .proj-item { display: flex; align-items: flex-start; gap: 0.45rem; padding: 0.35rem 0.5rem; border-radius: 6px; transition: background 0.12s; }
+    .proj-item:hover { background: #f9fafb; }
+    .proj-item.checked { background: #eff6ff; }
+    .proj-item.disabled { opacity: 0.35; pointer-events: none; }
+    .proj-item input { accent-color: #1d4ed8; margin-top: 3px; flex-shrink: 0; cursor: pointer; }
+    .proj-name { font-size: 0.8rem; color: #1f2937; font-weight: 500; line-height: 1.3; }
+    .proj-date { font-size: 0.68rem; color: #9ca3af; }
+    .badge { display: inline-flex; align-items: center; justify-content: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; font-size: 0.7rem; font-weight: 700; }
+    .badge-ok   { background: #dcfce7; color: #16a34a; }
+    .badge-warn { background: #fef9c3; color: #ca8a04; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.5rem; }
+    .preset-btn { font-size: 0.7rem; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid #d1d5db; background: #f9fafb; color: #4b5563; cursor: pointer; transition: all 0.12s; white-space: nowrap; }
+    .preset-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .preset-btn.active { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; font-weight: 600; }
+    .course-ta { width: 100%; font-size: 0.8rem; border: 1px solid #e5e7eb; border-radius: 6px; padding: 0.4rem 0.65rem; resize: none; font-family: inherit; color: #1f2937; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+    .course-ta:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+    .char-count { font-size: 0.68rem; color: #9ca3af; }
+    .char-count.warn { color: #ca8a04; }
+    .char-count.over { color: #dc2626; font-weight: 600; }
+    .text-input { width: 100%; font-size: 0.8rem; border: 1px solid #e5e7eb; border-radius: 6px; padding: 0.4rem 0.65rem; font-family: inherit; color: #1f2937; outline: none; transition: border-color 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+    .text-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+    .error-box { background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 6px; padding: 0.6rem 0.875rem; font-size: 0.8rem; margin-top: 0.5rem; }
+    .spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.35); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Primary action buttons */
+    .primary-btn { width: 100%; padding: 0.7rem; background: #1d4ed8; color: white; font-weight: 600; font-size: 0.9rem; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: background 0.15s; }
+    .primary-btn:hover:not(:disabled) { background: #1e40af; }
+    .primary-btn:disabled { background: #93c5fd; cursor: not-allowed; }
+
+    /* Tabs */
+    .tab-bar { display: flex; border-bottom: 2px solid #e5e7eb; }
+    .tab-btn { padding: 0.45rem 1.1rem; font-size: 0.82rem; font-weight: 500; color: #6b7280; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -2px; transition: all 0.12s; }
+    .tab-btn:hover { color: #1d4ed8; }
+    .tab-btn.tab-active { color: #1d4ed8; border-bottom-color: #1d4ed8; font-weight: 600; }
+
+    /* Section separator */
+    .section-title { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9ca3af; margin: 1.25rem 0 0.6rem; padding-bottom: 0.35rem; border-bottom: 1px solid #f3f4f6; }
+
+    /* LaTeX output block */
+    .latex-card { margin-bottom: 0.75rem; }
+    .latex-ta { font-family: 'Courier New', monospace; font-size: 0.72rem; resize: vertical; }
+
+    /* CL list items */
+    .cl-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 6px; transition: background 0.1s; }
+    .cl-item:hover { background: #f9fafb; }
+    .cl-item.cl-selected { background: #eff6ff; }
+    .cl-icon-btn { background: none; border: none; cursor: pointer; font-size: 0.8rem; padding: 0.15rem 0.35rem; border-radius: 4px; color: #9ca3af; transition: color 0.1s, background 0.1s; line-height: 1; }
+    .cl-icon-btn:hover { color: #374151; background: #f3f4f6; }
+    .cl-icon-btn.red:hover { color: #dc2626; background: #fee2e2; }
+
+    /* Resume source toggle */
+    .src-toggle { display: flex; gap: 0; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; margin-bottom: 0.6rem; }
+    .src-toggle-btn { flex: 1; padding: 0.3rem 0.6rem; font-size: 0.75rem; font-weight: 500; color: #6b7280; background: #f9fafb; border: none; cursor: pointer; transition: all 0.12s; }
+    .src-toggle-btn.active { background: #dbeafe; color: #1d4ed8; font-weight: 600; }
+
+    /* History list items */
+    .hist-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 6px; cursor: pointer; transition: background 0.1s; }
+    .hist-item:hover { background: #f9fafb; }
+    .hist-item.hist-selected { background: #eff6ff; }
+    .hist-item input { accent-color: #1d4ed8; flex-shrink: 0; }
+
+    /* Placeholder chips */
+    .chip-row { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+    .ph-chip { display: inline-flex; align-items: center; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; cursor: grab; user-select: none; border: 1px solid; transition: opacity 0.12s, transform 0.1s; }
+    .ph-chip:hover { transform: translateY(-1px); }
+    .ph-chip:active { cursor: grabbing; opacity: 0.6; }
+    .ph-chip.resume   { background: #ede9fe; color: #7c3aed; border-color: #c4b5fd; }
+    .ph-chip.template { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .ph-chip.job      { background: #dcfce7; color: #16a34a; border-color: #86efac; }
+    .ph-chip.research { background: #fff7ed; color: #c2410c; border-color: #fdba74; }
+    .ph-chip.seldescs { background: #fdf4ff; color: #7e22ce; border-color: #d8b4fe; }
+
+    /* Cache badge */
+    .cache-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.18rem 0.55rem; background: #dcfce7; color: #16a34a; border: 1px solid #86efac; border-radius: 999px; font-size: 0.68rem; font-weight: 600; }
+
+    /* Model picker */
+    .mp-wrap { display: flex; gap: 0.5rem; }
+    .mp-prov { flex: 1; border: 1.5px solid #e5e7eb; border-radius: 8px; position: relative; transition: border-color 0.15s; }
+    .mp-prov.mp-chosen { border-color: #3b82f6; }
+    .mp-prov-hd { padding: 0.4rem 0.7rem; cursor: default; }
+    .mp-prov-name { font-size: 0.72rem; font-weight: 700; color: #6b7280; }
+    .mp-prov.mp-chosen .mp-prov-name { color: #1d4ed8; }
+    .mp-prov-cur { font-size: 0.65rem; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .mp-prov.mp-chosen .mp-prov-cur { color: #3b82f6; }
+    .mp-dd { display: none; position: absolute; top: 100%; left: 0; min-width: 200px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); z-index: 40; margin-top: 2px; overflow: hidden; }
+    .mp-prov:hover .mp-dd { display: block; }
+    .mp-opt { padding: 0.38rem 0.75rem; font-size: 0.78rem; color: #374151; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; transition: background 0.08s; }
+    .mp-opt:hover { background: #f9fafb; }
+    .mp-opt.mp-sel { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .mp-del { color: #d1d5db; background: none; border: none; cursor: pointer; font-size: 0.72rem; padding: 0.1rem 0.25rem; border-radius: 3px; line-height: 1; flex-shrink: 0; }
+    .mp-del:hover { color: #dc2626; background: #fee2e2; }
+
+    /* Modal */
+    #cl-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; align-items: center; justify-content: center; }
+    #cl-modal-overlay.open { display: flex; }
+    #cl-modal-box { background: white; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 640px; max-height: 85vh; overflow-y: auto; position: relative; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen py-8 px-4">
+<div class="max-w-2xl mx-auto">
+
+  <!-- Header + Tabs -->
+  <div class="mb-5">
+    <div style="margin-bottom:0.75rem;">
+      <h1 class="text-xl font-bold text-gray-900">Document Builder</h1>
+      <p class="text-gray-400 text-xs mt-0.5">Personal resume and application toolkit</p>
+    </div>
+    <div class="tab-bar">
+      <button id="tab-btn-resume"  class="tab-btn tab-active" onclick="switchTab('resume')">Resume</button>
+      <button id="tab-btn-cl"      class="tab-btn"            onclick="switchTab('cl')">Cover Letter</button>
+      <button id="tab-btn-qa"      class="tab-btn"            onclick="switchTab('qa')">App Q&amp;A</button>
+      <button id="tab-btn-profile" class="tab-btn"            onclick="switchTab('profile')">Profile</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ RESUME TAB -->
+  <div id="tab-resume">
+    <form id="resume-form">
+
+      <div class="row row-2">
+        <div class="card">
+          <span class="label">Paper Format</span>
+          <div style="display:flex; gap:0.25rem;">
+            <label class="opt" style="flex:1;">
+              <input type="radio" name="paper_format" value="letter" checked />
+              <div><div class="opt-text font-medium">US Letter</div><div class="opt-sub">8.5 × 11 in</div></div>
+            </label>
+            <label class="opt" style="flex:1;">
+              <input type="radio" name="paper_format" value="a4" />
+              <div><div class="opt-text font-medium">A4</div><div class="opt-sub">210 × 297 mm</div></div>
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <span class="label">PDF Filename</span>
+          <div style="display:flex; align-items:center; gap:0.4rem; margin-top:0.5rem;">
+            <input type="text" id="pdf-filename" class="text-input" value="resume" />
+            <span class="opt-sub">.pdf</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <span class="label">Email</span>
+        {% for email in emails %}
+        <label class="opt">
+          <input type="radio" name="email" value="{{ email }}" {% if loop.first %}checked{% endif %} />
+          <span class="opt-text font-mono">{{ email }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="card mb-3">
+        <span class="label">Concentration</span>
+        <div style="display:flex; gap:0.25rem;">
+          {% for concentration in concentrations %}
+          <label class="opt" style="flex:1;">
+            <input type="radio" name="concentration" value="{{ concentration }}" {% if loop.first %}checked{% endif %} />
+            <div><div class="opt-text font-medium">{{ concentration }}</div></div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.4rem;">
+            <span class="label" style="margin-bottom:0;">Graduate Coursework</span>
+            <span id="columbia-count" class="char-count"></span>
+          </div>
+          <div class="preset-row" id="columbia-presets">
+            {% for preset in columbia_presets %}
+            <button type="button" class="preset-btn" data-target="columbia_courses" data-value="{{ preset }}">P{{ loop.index }}</button>
+            {% endfor %}
+          </div>
+          <textarea id="columbia_courses" name="columbia_courses" rows="3" maxlength="{{ courses_max_len }}" class="course-ta" placeholder="Courses…">{{ columbia_presets[0] }}</textarea>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.4rem;">
+            <span class="label" style="margin-bottom:0;">Undergraduate Coursework</span>
+            <span id="telecom-count" class="char-count"></span>
+          </div>
+          <div class="preset-row" id="telecom-presets">
+            {% for preset in telecom_presets %}
+            <button type="button" class="preset-btn" data-target="telecom_courses" data-value="{{ preset }}">P{{ loop.index }}</button>
+            {% endfor %}
+          </div>
+          <textarea id="telecom_courses" name="telecom_courses" rows="3" maxlength="{{ courses_max_len }}" class="course-ta" placeholder="Courses…">{{ telecom_presets[0] }}</textarea>
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.4rem;">
+            <span class="label" style="margin-bottom:0;">Programming Skills</span>
+            <span id="programming-skills-count" class="char-count"></span>
+          </div>
+          <textarea id="programming_skills" name="programming_skills" rows="2" maxlength="{{ skills_max_len }}" class="course-ta" placeholder="Python, C++, SQL…">{{ programming_skills_default }}</textarea>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.4rem;">
+            <span class="label" style="margin-bottom:0;">Libraries</span>
+            <span id="libraries-count" class="char-count"></span>
+          </div>
+          <textarea id="libraries" name="libraries" rows="2" maxlength="{{ skills_max_len }}" class="course-ta" placeholder="NumPy, Pandas, PyTorch…">{{ libraries_default }}</textarea>
+        </div>
+      </div>
+
+      <!-- Project Recommendation -->
+      <div class="card mb-3">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+          <span class="label" style="margin-bottom:0;">Project Recommendation</span>
+          <span style="font-size:0.65rem; color:#9ca3af;">Uses API key from Profile tab</span>
+        </div>
+        <textarea id="rec-job-desc" rows="5" class="course-ta" style="resize:vertical; margin-bottom:0.6rem;" placeholder="Paste a job description to get AI-powered project recommendations…"></textarea>
+        <button type="button" id="rec-btn" onclick="recommendProjects()" class="primary-btn">
+          <div class="spinner" id="rec-spinner"></div>
+          <span id="rec-btn-text">Recommend Projects</span>
+        </button>
+        <div id="rec-error" style="display:none;" class="error-box"></div>
+        <div id="rec-results" style="display:none; margin-top:0.75rem;">
+          <div id="rec-projects" style="margin-bottom:0.6rem;"></div>
+          <details style="background:#fff7ed;border:1px solid #fdba74;border-radius:0.5rem;padding:0.6rem 0.85rem;">
+            <summary style="cursor:pointer;font-size:0.78rem;font-weight:600;color:#c2410c;">Company Research</summary>
+            <div id="rec-company-info" style="margin-top:0.5rem;font-size:0.78rem;color:#374151;white-space:pre-wrap;"></div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Projects -->
+      <div class="card mb-3">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+          <span class="label" style="margin-bottom:0;">Projects <span class="text-gray-400 normal-case font-normal" style="letter-spacing:0">— select exactly {{ selected_project_count }}</span></span>
+          <span id="project-counter" class="badge badge-warn">0</span>
+        </div>
+        <div id="proj-list" class="proj-grid">
+          <p style="font-size:0.78rem;color:#9ca3af;padding:0.4rem 0;">Loading projects…</p>
+        </div>
+        <p class="text-gray-400 mt-2" style="font-size:0.68rem;">Ordered by most recent first on the CV.</p>
+      </div>
+
+      <button type="submit" id="generate-btn" class="primary-btn" disabled style="margin-top:0.75rem;">
+        <div class="spinner" id="spinner"></div>
+        <span id="btn-text">Select {{ selected_project_count }} projects to generate</span>
+      </button>
+      <div id="error-box" style="display:none;" class="error-box"></div>
+
+    </form>
+
+    <!-- Resume LaTeX output -->
+    <div id="resume-output" style="display:none;">
+      <div style="margin-top:0.75rem; margin-bottom:0.25rem; display:flex; gap:0.5rem;">
+        <button onclick="goToCoverLetter()" style="flex:1; padding:0.7rem; background:#f0fdf4; color:#16a34a; font-weight:600; font-size:0.9rem; border-radius:8px; border:1.5px solid #86efac; cursor:pointer; transition:background 0.15s;" onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'">
+          Continue to Cover Letter →
+        </button>
+        <button onclick="goToQA()" style="flex:1; padding:0.7rem; background:#f5f3ff; color:#7c3aed; font-weight:600; font-size:0.9rem; border-radius:8px; border:1.5px solid #c4b5fd; cursor:pointer; transition:background 0.15s;" onmouseover="this.style.background='#ede9fe'" onmouseout="this.style.background='#f5f3ff'">
+          Answer Application Questions →
+        </button>
+      </div>
+      <p class="section-title">LaTeX Source</p>
+      <div class="card latex-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem;">
+          <span class="label" style="margin-bottom:0;">Editable — modify then recompile</span>
+          <button onclick="resumeRecompile(this)" class="preset-btn" style="color:#16a34a; border-color:#86efac; font-weight:600;">Recompile &amp; Download</button>
+        </div>
+        <textarea id="resume-latex-output" rows="22" class="course-ta latex-ta"></textarea>
+        <div id="resume-recompile-error" style="display:none;" class="error-box"></div>
+      </div>
+    </div>
+
+  </div><!-- /tab-resume -->
+
+  <!-- ══════════════════════════════════════════════════ COVER LETTER TAB -->
+  <div id="tab-cl" style="display:none;">
+
+    <!-- ── PROMPTS ──────────────────────────────────────────────────────── -->
+    <p class="section-title">Prompt <span style="font-weight:400;font-size:0.65rem;color:#9ca3af;text-transform:none;letter-spacing:0;">— manage in Profile tab</span></p>
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div id="cl-prompts-list"></div>
+    </div>
+
+    <!-- ── GENERATE ─────────────────────────────────────────────────────── -->
+    <p class="section-title">Generate</p>
+
+    <div class="row row-2">
+
+      <!-- Resume source -->
+      <div class="card">
+        <span class="label">Resume</span>
+        <div class="src-toggle">
+          <button id="src-btn-upload"  class="src-toggle-btn active" onclick="setResumeSrc('upload')">Upload PDF</button>
+          <button id="src-btn-history" class="src-toggle-btn"        onclick="setResumeSrc('history')">From history</button>
+        </div>
+        <div id="src-upload">
+          <input type="file" id="cl-resume-file" accept=".pdf" style="font-size:0.8rem; color:#374151; width:100%;" />
+        </div>
+        <div id="src-history" style="display:none;">
+          <div id="cl-history-list" style="max-height:9rem; overflow-y:auto; overscroll-behavior:contain;">
+            <p style="font-size:0.78rem; color:#9ca3af;">No resumes generated yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output filename -->
+      <div class="card">
+        <span class="label">Output Filename</span>
+        <div style="display:flex; align-items:center; gap:0.4rem; margin-top:0.5rem;">
+          <input type="text" id="cl-filename" class="text-input" value="cover_letter" />
+          <span class="opt-sub">.pdf</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card" style="margin-bottom:0.75rem;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.3rem;">
+        <span class="label" style="margin-bottom:0;">Job Description</span>
+        <span id="cl-cache-badge" style="display:none;" class="cache-badge">&#x2713; Research cached — skipping web search</span>
+      </div>
+      <textarea id="cl-job-desc" rows="9" class="course-ta" style="resize:vertical;" placeholder="Paste the full job description here…" oninput="checkResearchCache()"></textarea>
+    </div>
+
+    <div class="card" style="margin-bottom:0.75rem;">
+      <span class="label">Candidate Note <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.72rem;color:#9ca3af;">— optional, appended to the prompt</span></span>
+      <textarea id="cl-candidate-note" rows="2" class="course-ta" style="resize:vertical;" placeholder="e.g. Highlight my options pricing experience, target a quant researcher role…"></textarea>
+    </div>
+
+    <button id="cl-generate-btn" class="primary-btn" onclick="clGenerate()">
+      <div class="spinner" id="cl-spinner"></div>
+      <span id="cl-btn-text">Generate Cover Letter</span>
+    </button>
+    <div id="cl-step-indicator" style="display:none; margin-top:0.5rem; font-size:0.78rem; color:#6b7280; text-align:center;"></div>
+    <div id="cl-error-box" style="display:none;" class="error-box"></div>
+
+    <!-- ── OUTPUT ───────────────────────────────────────────────────────── -->
+    <div id="cl-research-box" style="display:none; margin-top:0.75rem;">
+      <details style="background:#fff7ed; border:1px solid #fdba74; border-radius:0.5rem; padding:0.75rem 1rem;">
+        <summary style="cursor:pointer; font-size:0.8rem; font-weight:600; color:#c2410c;">Research summary</summary>
+        <div id="cl-research-company" style="margin-top:0.5rem; font-size:0.78rem; color:#374151; white-space:pre-wrap;"></div>
+        <div id="cl-research-items" style="margin-top:0.5rem; font-size:0.75rem; color:#6b7280;"></div>
+        <div id="cl-research-rationale" style="margin-top:0.25rem; font-size:0.75rem; color:#9ca3af; font-style:italic;"></div>
+      </details>
+    </div>
+
+    <div id="cl-output" style="display:none;">
+      <div style="margin-top:0.75rem; margin-bottom:0.25rem;">
+        <button onclick="goToQA()" style="width:100%; padding:0.7rem; background:#f5f3ff; color:#7c3aed; font-weight:600; font-size:0.9rem; border-radius:8px; border:1.5px solid #c4b5fd; cursor:pointer; transition:background 0.15s;" onmouseover="this.style.background='#ede9fe'" onmouseout="this.style.background='#f5f3ff'">
+          Answer Application Questions →
+        </button>
+      </div>
+      <p class="section-title">Output</p>
+      <div class="card latex-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem;">
+          <span class="label" style="margin-bottom:0;">LaTeX Source</span>
+          <div style="display:flex; gap:0.4rem;">
+            <button onclick="clRecompile(this)" class="preset-btn" style="color:#7c3aed; border-color:#c4b5fd;">Recompile</button>
+            <button onclick="clDownloadPdf()" class="preset-btn" style="color:#16a34a; border-color:#86efac; font-weight:600;">Download PDF</button>
+          </div>
+        </div>
+        <textarea id="cl-latex-output" rows="22" class="course-ta latex-ta"></textarea>
+        <div id="cl-recompile-error" style="display:none;" class="error-box"></div>
+      </div>
+    </div>
+
+  </div><!-- /tab-cl -->
+
+  <!-- ══════════════════════════════════════════════════════════ Q&A TAB -->
+  <div id="tab-qa" style="display:none;">
+
+    <p class="section-title">Application Questions</p>
+
+    <div class="row row-2">
+
+      <!-- Resume source -->
+      <div class="card">
+        <span class="label">Resume</span>
+        <div class="src-toggle">
+          <button id="qa-src-btn-upload"  class="src-toggle-btn active" onclick="qaSetResumeSrc('upload')">Upload PDF</button>
+          <button id="qa-src-btn-history" class="src-toggle-btn"        onclick="qaSetResumeSrc('history')">From history</button>
+        </div>
+        <div id="qa-src-upload">
+          <input type="file" id="qa-resume-file" accept=".pdf" style="font-size:0.8rem; color:#374151; width:100%;" />
+        </div>
+        <div id="qa-src-history" style="display:none;">
+          <div id="qa-history-list" style="max-height:9rem; overflow-y:auto; overscroll-behavior:contain;">
+            <p style="font-size:0.78rem; color:#9ca3af;">No resumes generated yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job description -->
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.3rem;">
+          <span class="label" style="margin-bottom:0;">Job Description</span>
+          <span id="qa-cache-badge" style="display:none;" class="cache-badge">&#x2713; Research cached</span>
+        </div>
+        <textarea id="qa-job-desc" rows="5" class="course-ta" style="resize:vertical;" placeholder="Paste the job description here…" oninput="checkQACache()"></textarea>
+      </div>
+
+    </div>
+
+    <div class="card" style="margin-bottom:0.75rem;">
+      <span class="label">Questions <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.72rem;color:#9ca3af;">— paste the form questions, one per line or as-is</span></span>
+      <textarea id="qa-questions" rows="8" class="course-ta" style="resize:vertical;" placeholder="1. Why do you want to work here?&#10;2. Describe a challenging project…"></textarea>
+    </div>
+
+    <div class="card" style="margin-bottom:0.75rem;">
+      <span class="label">Candidate Note <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.72rem;color:#9ca3af;">— optional</span></span>
+      <textarea id="qa-candidate-note" rows="2" class="course-ta" style="resize:vertical;" placeholder="e.g. Emphasize my quant background, keep answers under 200 words each…"></textarea>
+    </div>
+
+    <button id="qa-generate-btn" class="primary-btn" onclick="qaGenerate()">
+      <div class="spinner" id="qa-spinner"></div>
+      <span id="qa-btn-text">Answer Questions</span>
+    </button>
+    <div id="qa-step-indicator" style="display:none; margin-top:0.5rem; font-size:0.78rem; color:#6b7280; text-align:center;"></div>
+    <div id="qa-error-box" style="display:none;" class="error-box"></div>
+
+    <!-- Research summary -->
+    <div id="qa-research-box" style="display:none; margin-top:0.75rem;">
+      <details style="background:#fff7ed; border:1px solid #fdba74; border-radius:0.5rem; padding:0.75rem 1rem;">
+        <summary style="cursor:pointer; font-size:0.8rem; font-weight:600; color:#c2410c;">Research summary</summary>
+        <div id="qa-research-company" style="margin-top:0.5rem; font-size:0.78rem; color:#374151; white-space:pre-wrap;"></div>
+        <div id="qa-research-items"   style="margin-top:0.5rem; font-size:0.75rem; color:#6b7280;"></div>
+      </details>
+    </div>
+
+    <!-- Output -->
+    <div id="qa-output" style="display:none;">
+      <p class="section-title">Answers</p>
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem;">
+          <span class="label" style="margin-bottom:0;">Plain text — copy and paste into the form</span>
+          <button onclick="qaCopy(this)" class="preset-btn" style="color:#1d4ed8; border-color:#93c5fd;">Copy</button>
+        </div>
+        <textarea id="qa-answers-output" rows="22" class="course-ta" style="resize:vertical;"></textarea>
+      </div>
+    </div>
+
+  </div><!-- /tab-qa -->
+
+  <!-- ══════════════════════════════════════════════════════════ PROFILE TAB -->
+  <div id="tab-profile" style="display:none;">
+
+    <p class="section-title">API Settings</p>
+    <div class="row row-2">
+      <div class="card">
+        <span class="label">Anthropic API Key</span>
+        <input type="password" id="cl-api-key" class="text-input" placeholder="Anthropic API key" autocomplete="off" style="margin-bottom:0.6rem;" />
+        <span class="label">OpenAI API Key <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.68rem;color:#9ca3af;">— for GPT models</span></span>
+        <input type="password" id="openai-api-key" class="text-input" placeholder="OpenAI API key" autocomplete="off" />
+        <p style="font-size:0.65rem; color:#9ca3af; margin-top:0.35rem;">Saved locally in your browser.</p>
+      </div>
+      <div class="card">
+        <span class="label">Research model <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.68rem;color:#9ca3af;">— web search, item selection</span></span>
+        <div id="mp-research" class="mp-wrap" style="margin-bottom:0.75rem;"></div>
+        <span class="label">Writing model <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.68rem;color:#9ca3af;">— cover letter drafting</span></span>
+        <div id="mp-write" class="mp-wrap" style="margin-bottom:0.6rem;"></div>
+        <div style="display:flex; gap:0.4rem; align-items:center; margin-top:0.1rem;">
+          <select id="cl-add-provider" class="text-input" style="width:auto; flex-shrink:0; padding-right:1.5rem;">
+            <option value="anthropic">Claude</option>
+            <option value="openai">GPT</option>
+          </select>
+          <input type="text" id="cl-model-input" class="text-input" placeholder="claude-…" style="flex:1;" />
+          <button onclick="clAddModel()" class="preset-btn" style="color:#16a34a; border-color:#86efac; flex-shrink:0;">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">Prompts</p>
+    <div class="card" style="margin-bottom:1rem;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+        <span style="font-size:0.75rem; color:#6b7280;">Add, edit or delete prompts</span>
+        <button onclick="clOpenAddPrompt()" class="preset-btn" style="color:#1d4ed8; border-color:#93c5fd;">+ Add</button>
+      </div>
+      <div id="profile-prompts-list"></div>
+    </div>
+
+    <p class="section-title">Experiences <span style="font-weight:400;font-size:0.65rem;color:#9ca3af;text-transform:none;letter-spacing:0;">— edit description only</span></p>
+    <div class="card" style="margin-bottom:1rem;">
+      <div style="font-size:0.72rem;color:#9ca3af;margin-bottom:0.5rem;">Used for cover letter generation. Name and dates are fixed.</div>
+      <div id="profile-exp-list">
+        <p style="font-size:0.78rem;color:#9ca3af;padding:0.4rem 0;">Loading…</p>
+      </div>
+    </div>
+
+    <p class="section-title">Projects</p>
+    <div class="card" style="margin-bottom:1rem;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem;">
+        <span style="font-size:0.75rem; color:#6b7280;">Add, edit or delete projects</span>
+        <button type="button" onclick="openAddProject()" class="preset-btn" style="color:#1d4ed8;border-color:#93c5fd;">+ Add project</button>
+      </div>
+      <div id="profile-proj-list">
+        <p style="font-size:0.78rem;color:#9ca3af;padding:0.4rem 0;">Loading…</p>
+      </div>
+    </div>
+
+    <p class="section-title">Default Resume LaTeX <span style="font-weight:400;font-size:0.65rem;color:#9ca3af;text-transform:none;letter-spacing:0;">— base template used for generation</span></p>
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem;">
+        <span style="font-size:0.72rem; color:#9ca3af;">Edit the base <code style="font-size:0.7rem;background:#f3f4f6;padding:0.1rem 0.3rem;border-radius:3px;">default_resume.tex</code> file directly.</span>
+        <div style="display:flex; gap:0.4rem;">
+          <button onclick="saveDefaultResumeLaTeX()" id="save-default-latex-btn" class="preset-btn" style="color:#16a34a; border-color:#86efac; font-weight:600;">Save</button>
+        </div>
+      </div>
+      <textarea id="default-resume-latex-ta" rows="28" class="course-ta latex-ta" style="font-family:'Courier New',monospace;font-size:0.72rem;resize:vertical;"></textarea>
+      <div id="save-default-latex-status" style="display:none; margin-top:0.4rem; font-size:0.78rem;"></div>
+    </div>
+
+  </div><!-- /tab-profile -->
+
+</div><!-- /container -->
+
+<!-- ═══════════════════════════════════════════════════════════════ MODAL -->
+<div id="cl-modal-overlay">
+  <div id="cl-modal-box">
+    <button onclick="clCloseModal()" style="position:absolute; top:0.75rem; right:0.9rem; background:none; border:none; cursor:pointer; color:#9ca3af; font-size:1rem; line-height:1;">✕</button>
+    <div id="cl-modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════ GLOBALS
+
+const MAX_LEN = {{ courses_max_len }};
+const SKILLS_MAX_LEN = {{ skills_max_len }};
+const REQUIRED_PROJECT_COUNT = {{ selected_project_count }};
+
+var PH_RESUME    = '{' + '{RESUME}}';
+var PH_JOB       = '{' + '{JOB_DESCRIPTION}}';
+var PH_RESEARCH  = '{' + '{COMPANY_RESEARCH}}';
+var PH_SELDESCS  = '{' + '{SELECTED_DESCRIPTIONS}}';
+
+// Shared research cache between Resume recommendation and CL generation
+var researchCache = { job_desc: '', company_info: '' };
+
+// All projects loaded from API
+var allProjects = [];
+
+// ═══════════════════════════════════════════════════════════════ HELPERS
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function b64Download(b64, filename) {
+  const bytes = atob(b64);
+  const arr   = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([arr], {type:'application/pdf'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function clShowError(msg) {
+  const el = document.getElementById('cl-error-box');
+  el.textContent = msg; el.style.display = 'block';
+}
+function clHideError() { document.getElementById('cl-error-box').style.display = 'none'; }
+
+// ═══════════════════════════════════════════════════════════════ TAB
+
+function switchTab(tab) {
+  ['resume','cl','qa','profile'].forEach(t => {
+    document.getElementById('tab-' + t).style.display        = tab === t ? 'block' : 'none';
+    document.getElementById('tab-btn-' + t).className        = 'tab-btn' + (tab === t ? ' tab-active' : '');
+  });
+  if (tab === 'profile') loadDefaultResumeLaTeX();
+}
+
+// ═══════════════════════════════════════════════════════════════ COURSEWORK
+
+function updateCharCount(taId, counterId, maxLen = MAX_LEN) {
+  const ta  = document.getElementById(taId);
+  const el  = document.getElementById(counterId);
+  const len = ta.value.length;
+  el.textContent = `${len}/${maxLen}`;
+  el.className = 'char-count' + (len >= maxLen ? ' over' : len > maxLen * 0.9 ? ' warn' : '');
+}
+
+['columbia_courses', 'telecom_courses'].forEach(id => {
+  const cid = id === 'columbia_courses' ? 'columbia-count' : 'telecom-count';
+  updateCharCount(id, cid);
+  document.getElementById(id).addEventListener('input', () => updateCharCount(id, cid));
+});
+
+[
+  ['programming_skills', 'programming-skills-count'],
+  ['libraries', 'libraries-count'],
+].forEach(([id, cid]) => {
+  updateCharCount(id, cid, SKILLS_MAX_LEN);
+  document.getElementById(id).addEventListener('input', () => updateCharCount(id, cid, SKILLS_MAX_LEN));
+});
+
+document.querySelectorAll('.preset-btn[data-target]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tid = btn.dataset.target;
+    document.getElementById(tid).value = btn.dataset.value;
+    const cid = tid === 'columbia_courses' ? 'columbia-count' : 'telecom-count';
+    updateCharCount(tid, cid);
+    btn.closest('[id$="-presets"]').querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+document.querySelectorAll('[id$="-presets"]').forEach(c => c.querySelector('.preset-btn')?.classList.add('active'));
+
+// ═══════════════════════════════════════════════════════════════ PROJECTS
+
+async function loadProjects() {
+  try {
+    const res  = await fetch('/api/projects');
+    const data = await res.json();
+    allProjects = data.projects;
+    renderProjects();
+    renderProfileProjects();
+  } catch(e) {
+    document.getElementById('proj-list').innerHTML = '<p style="font-size:0.78rem;color:#dc2626;">Failed to load projects.</p>';
+  }
+}
+
+function renderProjects() {
+  const el = document.getElementById('proj-list');
+  el.innerHTML = '';
+  if (!allProjects.length) {
+    el.innerHTML = '<p style="font-size:0.78rem;color:#9ca3af;padding:0.4rem 0;">No projects yet. Go to Profile to add one.</p>';
+    updateProjects();
+    return;
+  }
+  const sorted = [...allProjects].sort((a, b) => b.sort_date.localeCompare(a.sort_date));
+  sorted.forEach(p => {
+    const item = document.createElement('div');
+    item.className = 'proj-item';
+    item.id = 'proj-item-' + p.id;
+    item.style.cursor = 'pointer';
+    item.innerHTML = `
+      <input type="checkbox" name="projects" value="${esc(p.id)}" class="project-checkbox"
+             data-sort="${esc(p.sort_date)}" onchange="updateProjects()" />
+      <div style="flex:1; min-width:0;">
+        <div class="proj-name">${esc(p.name)}</div>
+        <div class="proj-date">${esc(p.sort_date)}</div>
+      </div>`;
+    item.addEventListener('click', e => {
+      if (e.target.type === 'checkbox') return;
+      const cb = item.querySelector('.project-checkbox');
+      if (item.classList.contains('disabled')) return;
+      cb.checked = !cb.checked;
+      updateProjects();
+    });
+    el.appendChild(item);
+  });
+  updateProjects();
+}
+
+function renderProfileProjects() {
+  const el = document.getElementById('profile-proj-list');
+  if (!el) return;
+  el.innerHTML = '';
+  if (!allProjects.length) {
+    el.innerHTML = '<p style="font-size:0.78rem;color:#9ca3af;padding:0.4rem 0;">No projects yet.</p>';
+    return;
+  }
+  allProjects.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'cl-item';
+    div.innerHTML = `
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:0.8rem;font-weight:500;color:#1f2937;">${esc(p.name)}</div>
+        <div style="font-size:0.68rem;color:#9ca3af;">${esc(p.sort_date)}</div>
+      </div>
+      <div style="display:flex;gap:0.2rem;flex-shrink:0;">
+        <button type="button" class="cl-icon-btn" onclick="openEditProject('${esc(p.id)}')" title="Edit">✏</button>
+        <button type="button" class="cl-icon-btn red" onclick="deleteProject('${esc(p.id)}')" title="Delete">✕</button>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function updateProjects() {
+  const checkboxes  = document.querySelectorAll('.project-checkbox');
+  const counter     = document.getElementById('project-counter');
+  const generateBtn = document.getElementById('generate-btn');
+  const btnText     = document.getElementById('btn-text');
+
+  const checked = [...checkboxes].filter(c => c.checked);
+  const n = checked.length;
+
+  counter.textContent = n;
+  counter.className = 'badge ' + (n === REQUIRED_PROJECT_COUNT ? 'badge-ok' : 'badge-warn');
+
+  checkboxes.forEach(cb => {
+    const item = cb.closest('.proj-item');
+    if (!item) return;
+    const disable = !cb.checked && n >= REQUIRED_PROJECT_COUNT;
+    item.classList.toggle('disabled', disable);
+    item.classList.toggle('checked', cb.checked);
+  });
+
+  generateBtn.disabled = n !== REQUIRED_PROJECT_COUNT;
+  const remaining = Math.max(REQUIRED_PROJECT_COUNT - n, 0);
+  btnText.textContent = n === REQUIRED_PROJECT_COUNT
+    ? 'Generate Resume PDF'
+    : `Select ${remaining} more project${remaining !== 1 ? 's' : ''}`;
+}
+
+// ── Project CRUD ──────────────────────────────────────────────────────────────
+
+function bulletRowHTML(value) {
+  return `<div class="pf-bullet-row" style="display:flex;align-items:flex-start;gap:0.4rem;margin-bottom:0.35rem;">
+    <textarea class="course-ta pf-bullet" rows="2" style="resize:vertical;flex:1;">${esc(value)}</textarea>
+    <button type="button" onclick="removeBulletField(this)" class="cl-icon-btn red" style="margin-top:0.25rem;flex-shrink:0;font-size:0.9rem;">✕</button>
+  </div>`;
+}
+
+function addBulletField() {
+  const list = document.getElementById('pf-items-list');
+  if (!list) return;
+  const div = document.createElement('div');
+  div.className = 'pf-bullet-row';
+  div.style.cssText = 'display:flex;align-items:flex-start;gap:0.4rem;margin-bottom:0.35rem;';
+  div.innerHTML = `<textarea class="course-ta pf-bullet" rows="2" style="resize:vertical;flex:1;"></textarea>
+    <button type="button" onclick="removeBulletField(this)" class="cl-icon-btn red" style="margin-top:0.25rem;flex-shrink:0;font-size:0.9rem;">✕</button>`;
+  list.appendChild(div);
+  div.querySelector('textarea').focus();
+}
+
+function removeBulletField(btn) {
+  const row = btn.closest('.pf-bullet-row');
+  if (row) row.remove();
+}
+
+function projectFormHTML(p) {
+  const v = p || {};
+  const skillsStr = (v.skills || []).join(', ');
+  return `
+    <span class="label">Name</span>
+    <input type="text" id="pf-name" class="text-input" value="${esc(v.name || '')}" style="margin-bottom:0.75rem;" placeholder="Project name" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
+      <div>
+        <span class="label">Sort Date (YYYY-MM)</span>
+        <input type="text" id="pf-sort-date" class="text-input" value="${esc(v.sort_date || '')}" placeholder="2025-06" />
+      </div>
+      <div>
+        <span class="label">Date Display <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.72rem;color:#9ca3af;">— use -- for a range (Jun 2025 -- Aug 2025)</span></span>
+        <input type="text" id="pf-date-display" class="text-input" value="${esc(v.date_display || '')}" placeholder="Jun 2025 -- Aug 2025" />
+      </div>
+    </div>
+    <span class="label">Skills (comma-separated)</span>
+    <input type="text" id="pf-skills" class="text-input" value="${esc(skillsStr)}" style="margin-bottom:0.75rem;" placeholder="Python, scikit-learn, XGBoost" />
+    <span class="label">Resume Bullet Points <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.72rem;color:#9ca3af;">— 1 box = 1 bullet. LaTeX math OK ($x^2$, \\%)</span></span>
+    <div id="pf-items-list" style="margin-bottom:0.4rem;">${(v.items && v.items.length ? v.items : ['']).map(item => bulletRowHTML(item)).join('')}</div>
+    <button type="button" onclick="addBulletField()" class="preset-btn" style="color:#1d4ed8;border-color:#93c5fd;margin-bottom:0.75rem;">+ Add bullet</button>
+    <span class="label">Description (for Cover Letter — plain text)</span>
+    <textarea id="pf-description" rows="5" class="course-ta" style="resize:vertical;">${esc(v.description || '')}</textarea>`;
+}
+
+function openAddProject() {
+  document.getElementById('cl-modal-body').innerHTML = `
+    <h3 style="font-weight:700;font-size:0.95rem;color:#111827;margin-bottom:1rem;">Add Project</h3>
+    ${projectFormHTML()}
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem;">
+      <button onclick="clCloseModal()" class="preset-btn">Cancel</button>
+      <button onclick="saveProject(null)" class="preset-btn" style="color:#1d4ed8;border-color:#93c5fd;font-weight:600;">Add Project</button>
+    </div>`;
+  clOpenModal();
+}
+
+function openEditProject(id) {
+  const p = allProjects.find(p => p.id === id); if (!p) return;
+  document.getElementById('cl-modal-body').innerHTML = `
+    <h3 style="font-weight:700;font-size:0.95rem;color:#111827;margin-bottom:1rem;">Edit Project</h3>
+    ${projectFormHTML(p)}
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem;">
+      <button onclick="clCloseModal()" class="preset-btn">Cancel</button>
+      <button onclick="saveProject('${esc(id)}')" class="preset-btn" style="color:#1d4ed8;border-color:#93c5fd;font-weight:600;">Save Changes</button>
+    </div>`;
+  clOpenModal();
+}
+
+async function saveProject(id) {
+  const name         = document.getElementById('pf-name').value.trim();
+  const sort_date    = document.getElementById('pf-sort-date').value.trim();
+  const date_display = document.getElementById('pf-date-display').value.trim();
+  const skillsRaw   = document.getElementById('pf-skills').value.trim();
+  const description = document.getElementById('pf-description').value.trim();
+
+  if (!name || !sort_date) { alert('Name and Sort Date are required.'); return; }
+
+  const skills = skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const items  = [...document.querySelectorAll('#pf-items-list .pf-bullet')]
+    .map(ta => ta.value.trim()).filter(Boolean);
+
+  const action = id ? 'update' : 'add';
+  const body   = { action, name, sort_date, date_display, skills, items, description };
+  if (id) body.id = id;
+
+  try {
+    const res  = await fetch('/api/projects', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) { alert(data.error || 'Save failed'); return; }
+    allProjects = data.projects;
+    renderProjects();
+    renderProfileProjects();
+    clCloseModal();
+  } catch(e) { alert('Save failed: ' + e.message); }
+}
+
+async function deleteProject(id) {
+  const p = allProjects.find(p => p.id === id);
+  if (!p || !confirm(`Delete project "${p.name}"?`)) return;
+  try {
+    const res  = await fetch('/api/projects', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'delete', id}) });
+    const data = await res.json();
+    if (!res.ok) { alert(data.error || 'Delete failed'); return; }
+    allProjects = data.projects;
+    renderProjects();
+    renderProfileProjects();
+  } catch(e) { alert('Delete failed: ' + e.message); }
+}
+
+// ── Project Recommendation ────────────────────────────────────────────────────
+
+async function recommendProjects() {
+  const apiKey       = (document.getElementById('cl-api-key')?.value    || '').trim() || localStorage.getItem('cl_api_key')    || '';
+  const openaiApiKey = (document.getElementById('openai-api-key')?.value || '').trim() || localStorage.getItem('openai_api_key') || '';
+  const model = cl.modelResearch || localStorage.getItem('cl_model_research') || '';
+  const jobDesc = document.getElementById('rec-job-desc').value.trim();
+  const errEl   = document.getElementById('rec-error');
+  const resDiv  = document.getElementById('rec-results');
+
+  errEl.style.display = 'none';
+
+  if (isOpenAIModel(model) && !openaiApiKey) { errEl.textContent = 'OpenAI API key required — set it in the Profile tab.'; errEl.style.display = 'block'; return; }
+  if (!isOpenAIModel(model) && !apiKey)     { errEl.textContent = 'Anthropic API key required — set it in the Profile tab.'; errEl.style.display = 'block'; return; }
+  if (!model)  { errEl.textContent = 'Select a model in the Profile tab first.'; errEl.style.display = 'block'; return; }
+  if (!jobDesc){ errEl.textContent = 'Paste a job description first.'; errEl.style.display = 'block'; return; }
+
+  const btn    = document.getElementById('rec-btn');
+  const sp     = document.getElementById('rec-spinner');
+  const btnTxt = document.getElementById('rec-btn-text');
+
+  btn.disabled = true; sp.style.display = 'block';
+  btnTxt.textContent = 'Researching…'; resDiv.style.display = 'none';
+
+  try {
+    const res  = await fetch('/api/recommend_projects', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ api_key: apiKey, openai_api_key: openaiApiKey, model, job_description: jobDesc }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Recommendation failed');
+
+    // Store in shared cache so CL tab can reuse
+    if (data.company_info) {
+      researchCache = { job_desc: jobDesc, company_info: data.company_info };
+      checkResearchCache();
+    }
+
+    // Display recommended projects
+    const projEl = document.getElementById('rec-projects');
+    if (data.recommended_projects?.length) {
+      let html = '<div style="font-weight:600;margin-bottom:0.5rem;font-size:0.8rem;color:#1f2937;">Recommended for this role:</div>' +
+        data.recommended_projects.map((rp, i) =>
+          `<div style="padding:0.4rem 0.6rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;margin-bottom:0.35rem;">
+            <div style="font-size:0.8rem;font-weight:600;color:#15803d;">${i+1}. ${esc(rp.name || rp.id || '')}</div>
+          </div>`
+        ).join('');
+      if (data.also_consider?.length) {
+        html += '<div style="font-weight:600;margin:0.6rem 0 0.35rem;font-size:0.78rem;color:#4b5563;">Also consider:</div>' +
+          data.also_consider.map(rp =>
+            `<div style="padding:0.4rem 0.6rem;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;margin-bottom:0.35rem;">
+              <div style="font-size:0.78rem;font-weight:500;color:#6b7280;">${esc(rp.name || rp.id || '')}</div>
+            </div>`
+          ).join('');
+      }
+      if (data.rationale) {
+        html += `<div style="font-size:0.72rem;color:#6b7280;margin-top:0.35rem;font-style:italic;">${esc(data.rationale)}</div>`;
+      }
+      projEl.innerHTML = html;
+
+      // Auto-preselect the top recommended projects in the resume checkboxes
+      document.querySelectorAll('.project-checkbox').forEach(cb => { cb.checked = false; });
+      data.recommended_projects.slice(0, REQUIRED_PROJECT_COUNT).forEach(rp => {
+        const cb = document.querySelector(`.project-checkbox[value="${rp.id}"]`);
+        if (cb) cb.checked = true;
+      });
+      updateProjects();
+    } else {
+      projEl.innerHTML = '<div style="font-size:0.8rem;color:#9ca3af;">No recommendations returned.</div>';
+    }
+
+    document.getElementById('rec-company-info').textContent = data.company_info || '';
+    resDiv.style.display = 'block';
+
+  } catch(err) {
+    errEl.textContent = err.message; errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; sp.style.display = 'none'; btnTxt.textContent = 'Recommend Projects';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════ RESUME FORM
+
+const resume = { latex: '', pdfB64: '', filename: '' };
+
+document.getElementById('resume-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorBox    = document.getElementById('error-box');
+  const generateBtn = document.getElementById('generate-btn');
+  const spinner     = document.getElementById('spinner');
+  const btnText     = document.getElementById('btn-text');
+  errorBox.style.display = 'none';
+  const form = e.target;
+  const filename = document.getElementById('pdf-filename').value.trim() || 'resume';
+
+  generateBtn.disabled = true;
+  spinner.style.display = 'block';
+  btnText.textContent = 'Generating…';
+
+  try {
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email:            form.querySelector('input[name="email"]:checked')?.value,
+        projects:         [...form.querySelectorAll('input[name="projects"]:checked')].map(c => c.value),
+        concentration:    form.querySelector('input[name="concentration"]:checked')?.value,
+        columbia_courses: document.getElementById('columbia_courses').value.trim(),
+        telecom_courses:  document.getElementById('telecom_courses').value.trim(),
+        programming_skills: document.getElementById('programming_skills').value.trim(),
+        libraries:          document.getElementById('libraries').value.trim(),
+        paper_format:     form.querySelector('input[name="paper_format"]:checked')?.value,
+        filename,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Generation failed');
+
+    resume.pdfB64   = data.pdf_base64;
+    resume.latex    = data.latex;
+    resume.filename = filename.endsWith('.pdf') ? filename : filename + '.pdf';
+
+    b64Download(resume.pdfB64, resume.filename);
+
+    document.getElementById('resume-latex-output').value = resume.latex;
+    document.getElementById('resume-output').style.display = 'block';
+    document.getElementById('resume-recompile-error').style.display = 'none';
+
+    await clLoadHistory();
+
+  } catch (err) {
+    errorBox.textContent = err.message;
+    errorBox.style.display = 'block';
+  } finally {
+    spinner.style.display = 'none';
+    btnText.textContent = 'Generate Resume PDF';
+    updateProjects();
+  }
+});
+
+function goToCoverLetter() {
+  switchTab('cl');
+  // Copy job description from recommendation textarea if filled
+  const recJobDesc = document.getElementById('rec-job-desc').value.trim();
+  if (recJobDesc) {
+    document.getElementById('cl-job-desc').value = recJobDesc;
+    checkResearchCache(); // shows cache badge if research was already done
+  }
+  // Auto-select the latest generated resume from history
+  if (cl.history.length) {
+    setResumeSrc('history');
+    clSelectResume(cl.history[0].id);
+    document.getElementById('cl-history-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+async function resumeRecompile(btn) {
+  const latex   = document.getElementById('resume-latex-output').value.trim();
+  const errorEl = document.getElementById('resume-recompile-error');
+  errorEl.style.display = 'none';
+  if (!latex) return;
+
+  const orig = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Compiling…';
+
+  try {
+    const res  = await fetch('/recompile_cover_letter', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({latex}),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Compilation failed');
+    resume.pdfB64 = data.pdf_base64;
+    resume.latex  = latex;
+    b64Download(resume.pdfB64, resume.filename || 'resume.pdf');
+    btn.textContent = 'Downloaded ✓';
+    setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 1500);
+  } catch(err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+    btn.textContent = orig; btn.disabled = false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════ COVER LETTER TAB
+
+const cl = {
+  models: [], prompts: [],
+  selectedPromptId: null,
+  pdfB64: '',
+  resumeSrc: 'upload',
+  selectedResumeId: null,
+  history: [],
+  modelResearch: '',
+  modelWrite: '',
+};
+
+// Mirrors backend _is_openai_model
+function isOpenAIModel(m) {
+  return ['gpt-', 'o1', 'o3', 'o4'].some(p => m.startsWith(p));
+}
+
+function shortModelName(m) {
+  return m.replace(/-\d{8}$/, '').replace(/^claude-/, '');
+}
+
+// ── Cache indicator ───────────────────────────────────────────────────────────
+
+function checkResearchCache() {
+  const jd    = document.getElementById('cl-job-desc').value.trim();
+  const badge = document.getElementById('cl-cache-badge');
+  badge.style.display = (jd && jd === researchCache.job_desc) ? 'inline-flex' : 'none';
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+
+async function clInit() {
+  document.getElementById('cl-api-key').value = localStorage.getItem('cl_api_key') || '';
+  document.getElementById('cl-api-key').addEventListener('input', e => {
+    localStorage.setItem('cl_api_key', e.target.value.trim());
+  });
+  document.getElementById('openai-api-key').value = localStorage.getItem('openai_api_key') || '';
+  document.getElementById('openai-api-key').addEventListener('input', e => {
+    localStorage.setItem('openai_api_key', e.target.value.trim());
+  });
+
+  try {
+    const res  = await fetch('/api/cl/config');
+    const data = await res.json();
+    cl.models  = data.models;
+    cl.prompts = data.prompts;
+    if (cl.prompts.length && !cl.selectedPromptId)
+      cl.selectedPromptId = cl.prompts[0].id;
+    cl.modelResearch = localStorage.getItem('cl_model_research') || cl.models[0] || '';
+    cl.modelWrite    = localStorage.getItem('cl_model_write')    || cl.models[0] || '';
+    clBuildModelPickers();
+    // Placeholder hint when switching provider in Add form
+    document.getElementById('cl-add-provider')?.addEventListener('change', e => {
+      document.getElementById('cl-model-input').placeholder =
+        e.target.value === 'openai' ? 'gpt-5, o4-mini, o3…' : 'claude-opus-4-7…';
+    });
+    clRenderPrompts();
+    clRenderProfilePrompts();
+  } catch(e) { console.error('CL init failed', e); }
+
+  await clLoadHistory();
+}
+
+// ── Models ────────────────────────────────────────────────────────────────────
+
+function clBuildModelPickers() {
+  _buildPicker('mp-research', 'cl_model_research', v => { cl.modelResearch = v; });
+  _buildPicker('mp-write',    'cl_model_write',    v => { cl.modelWrite    = v; });
+}
+
+function _buildPicker(containerId, storageKey, onSelect) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const stored   = localStorage.getItem(storageKey) || '';
+  const selected = cl.models.includes(stored) ? stored : (cl.models[0] || '');
+  if (selected !== stored) {
+    localStorage.setItem(storageKey, selected);
+    onSelect(selected);
+  }
+
+  const groups = [
+    { key: 'anthropic', label: 'Claude', models: cl.models.filter(m => !isOpenAIModel(m)) },
+    { key: 'openai',    label: 'GPT',    models: cl.models.filter(m =>  isOpenAIModel(m)) },
+  ].filter(g => g.models.length > 0);
+
+  container.innerHTML = '';
+  container.className = 'mp-wrap';
+
+  groups.forEach(g => {
+    const isChosen = g.models.includes(selected);
+
+    const div = document.createElement('div');
+    div.className = 'mp-prov' + (isChosen ? ' mp-chosen' : '');
+
+    div.innerHTML = `
+      <div class="mp-prov-hd">
+        <div class="mp-prov-name">${g.label}</div>
+        <div class="mp-prov-cur">${isChosen ? esc(shortModelName(selected)) : '—'}</div>
+      </div>
+      <div class="mp-dd">
+        ${g.models.map(m => `
+          <div class="mp-opt${m === selected ? ' mp-sel' : ''}" data-model="${esc(m)}">
+            <span>${esc(m)}</span>
+            <button type="button" class="mp-del" data-remove="${esc(m)}" title="Remove">✕</button>
+          </div>`).join('')}
+      </div>`;
+
+    // Select a model on click
+    div.querySelectorAll('.mp-opt').forEach(opt => {
+      opt.addEventListener('click', e => {
+        if (e.target.closest('.mp-del')) return;
+        const model = opt.dataset.model;
+        localStorage.setItem(storageKey, model);
+        onSelect(model);
+        clBuildModelPickers();
+      });
+    });
+
+    // Remove a model
+    div.querySelectorAll('.mp-del').forEach(btn => {
+      btn.addEventListener('click', async e => {
+        e.stopPropagation();
+        const model = btn.dataset.remove;
+        if (!confirm(`Remove model "${model}"?`)) return;
+        const res  = await fetch('/api/cl/models', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({action: 'remove', model}),
+        });
+        const data = await res.json();
+        cl.models = data.models;
+        // If removed model was selected, fall back to first remaining
+        if (localStorage.getItem(storageKey) === model) {
+          const fallback = cl.models[0] || '';
+          localStorage.setItem(storageKey, fallback);
+          onSelect(fallback);
+        }
+        clBuildModelPickers();
+      });
+    });
+
+    container.appendChild(div);
+  });
+}
+
+async function clAddModel() {
+  const input    = document.getElementById('cl-model-input');
+  const model    = input.value.trim();
+  if (!model) return;
+  const res  = await fetch('/api/cl/models', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action: 'add', model}),
+  });
+  const data = await res.json();
+  cl.models  = data.models;
+  input.value = '';
+  clBuildModelPickers();
+}
+
+// ── Prompts ───────────────────────────────────────────────────────────────────
+
+function clRenderPrompts() {
+  // CL tab: selection only (no edit/delete)
+  const el = document.getElementById('cl-prompts-list');
+  if (!cl.prompts.length) { el.innerHTML = '<p style="font-size:0.78rem;color:#9ca3af;padding:0.4rem 0;">No prompts yet — add one in the Profile tab.</p>'; return; }
+  el.innerHTML = '';
+  cl.prompts.forEach(p => {
+    const sel = p.id === cl.selectedPromptId;
+    const preview = p.content.length > 70 ? p.content.substring(0, 70) + '…' : p.content;
+    const div = document.createElement('div');
+    div.className = 'cl-item' + (sel ? ' cl-selected' : '');
+    div.innerHTML = `
+      <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;flex:1;min-width:0;">
+        <input type="radio" name="cl_prompt" value="${esc(p.id)}" ${sel?'checked':''} onchange="clSelectPrompt('${esc(p.id)}')" style="accent-color:#1d4ed8;flex-shrink:0;" />
+        <div style="min-width:0;">
+          <div style="font-size:0.8rem;font-weight:${sel?'600':'400'};color:#1f2937;">${esc(p.name)}</div>
+          <div style="font-size:0.68rem;color:#9ca3af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(preview)}</div>
+        </div>
+      </label>`;
+    el.appendChild(div);
+  });
+}
+
+function clRenderProfilePrompts() {
+  // Profile tab: full CRUD
+  const el = document.getElementById('profile-prompts-list');
+  if (!el) return;
+  if (!cl.prompts.length) { el.innerHTML = '<p style="font-size:0.78rem;color:#9ca3af;padding:0.4rem 0;">No prompts yet.</p>'; return; }
+  el.innerHTML = '';
+  cl.prompts.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'cl-item';
+    div.innerHTML = `
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.8rem;font-weight:500;color:#1f2937;">${esc(p.name)}</div>
+        <div style="font-size:0.68rem;color:#9ca3af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.content.length > 60 ? esc(p.content.substring(0,60)) + '…' : esc(p.content)}</div>
+      </div>
+      <div style="display:flex;gap:0.2rem;flex-shrink:0;">
+        <button class="cl-icon-btn" onclick="clOpenEditPrompt('${esc(p.id)}')" title="Edit">✏</button>
+        <button class="cl-icon-btn red" onclick="clDeletePrompt('${esc(p.id)}')" title="Delete">✕</button>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function clSelectPrompt(id) { cl.selectedPromptId = id; clRenderPrompts(); }
+
+function _promptChips() {
+  return `<div class="chip-row">
+    <span class="ph-chip resume"   draggable="true" ondragstart="chipDrag(event,PH_RESUME)"   onclick="chipInsert('mp-content',PH_RESUME)">📄 RESUME</span>
+    <span class="ph-chip job"      draggable="true" ondragstart="chipDrag(event,PH_JOB)"      onclick="chipInsert('mp-content',PH_JOB)">💼 JOB DESCRIPTION</span>
+    <span class="ph-chip research" draggable="true" ondragstart="chipDrag(event,PH_RESEARCH)" onclick="chipInsert('mp-content',PH_RESEARCH)">🔍 COMPANY RESEARCH</span>
+    <span class="ph-chip seldescs" draggable="true" ondragstart="chipDrag(event,PH_SELDESCS)" onclick="chipInsert('mp-content',PH_SELDESCS)">📝 SELECTED DESCRIPTIONS</span>
+  </div>`;
+}
+
+function clOpenAddPrompt() {
+  document.getElementById('cl-modal-body').innerHTML = `
+    <h3 style="font-weight:700;font-size:0.95rem;color:#111827;margin-bottom:1rem;">Add Prompt</h3>
+    <span class="label">Name</span>
+    <input type="text" id="mp-name" class="text-input" placeholder="e.g. Finance focused, Concise…" style="margin-bottom:0.75rem;" />
+    <span class="label">Full prompt — insert placeholders where needed</span>
+    ${_promptChips()}
+    <textarea id="mp-content" rows="12" class="course-ta" style="resize:vertical;margin-bottom:1rem;" placeholder="Write your full prompt here…"></textarea>
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+      <button onclick="clCloseModal()" class="preset-btn">Cancel</button>
+      <button onclick="clSaveAddPrompt()" class="preset-btn" style="color:#1d4ed8;border-color:#93c5fd;font-weight:600;">Save</button>
+    </div>`;
+  clOpenModal();
+  setupChipDrop('mp-content');
+}
+
+async function clSaveAddPrompt() {
+  const name    = document.getElementById('mp-name').value.trim();
+  const content = document.getElementById('mp-content').value.trim();
+  if (!name || !content) { alert('Name and instructions required.'); return; }
+  const res  = await fetch('/api/cl/prompts', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'add', name, content}) });
+  const data = await res.json();
+  cl.prompts = data.prompts;
+  const added = cl.prompts[cl.prompts.length - 1];
+  if (added) cl.selectedPromptId = added.id;
+  clRenderPrompts(); clRenderProfilePrompts(); clCloseModal();
+}
+
+function clOpenEditPrompt(id) {
+  const p = cl.prompts.find(p => p.id === id); if (!p) return;
+  document.getElementById('cl-modal-body').innerHTML = `
+    <h3 style="font-weight:700;font-size:0.95rem;color:#111827;margin-bottom:1rem;">Edit Prompt</h3>
+    <span class="label">Name</span>
+    <input type="text" id="mp-name" class="text-input" value="${esc(p.name)}" style="margin-bottom:0.75rem;" />
+    <span class="label">Full prompt — insert placeholders where needed</span>
+    ${_promptChips()}
+    <textarea id="mp-content" rows="12" class="course-ta" style="resize:vertical;margin-bottom:1rem;">${esc(p.content)}</textarea>
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+      <button onclick="clCloseModal()" class="preset-btn">Cancel</button>
+      <button onclick="clSaveEditPrompt('${esc(id)}')" class="preset-btn" style="color:#1d4ed8;border-color:#93c5fd;font-weight:600;">Save Changes</button>
+    </div>`;
+  clOpenModal();
+  setupChipDrop('mp-content');
+}
+
+async function clSaveEditPrompt(id) {
+  const name    = document.getElementById('mp-name').value.trim();
+  const content = document.getElementById('mp-content').value.trim();
+  if (!name || !content) { alert('Name and instructions required.'); return; }
+  const res  = await fetch('/api/cl/prompts', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'update', id, name, content}) });
+  const data = await res.json();
+  cl.prompts = data.prompts; clRenderPrompts(); clRenderProfilePrompts(); clCloseModal();
+}
+
+async function clDeletePrompt(id) {
+  const p = cl.prompts.find(p => p.id === id);
+  if (!p || !confirm(`Delete prompt "${p.name}"?`)) return;
+  const res  = await fetch('/api/cl/prompts', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'delete', id}) });
+  const data = await res.json();
+  cl.prompts = data.prompts;
+  if (cl.selectedPromptId === id) cl.selectedPromptId = null;
+  clRenderPrompts(); clRenderProfilePrompts();
+}
+
+// ── Resume source & history ───────────────────────────────────────────────────
+
+function setResumeSrc(src) {
+  cl.resumeSrc = src;
+  document.getElementById('src-btn-upload').className  = 'src-toggle-btn' + (src === 'upload'  ? ' active' : '');
+  document.getElementById('src-btn-history').className = 'src-toggle-btn' + (src === 'history' ? ' active' : '');
+  document.getElementById('src-upload').style.display  = src === 'upload'  ? 'block' : 'none';
+  document.getElementById('src-history').style.display = src === 'history' ? 'block' : 'none';
+}
+
+async function clLoadHistory() {
+  try {
+    const res  = await fetch('/api/resume_history');
+    const data = await res.json();
+    cl.history = data.entries;
+    clRenderHistory();
+    qaRenderHistory();
+  } catch(e) { console.error('History load failed', e); }
+}
+
+function clRenderHistory() {
+  const el = document.getElementById('cl-history-list');
+  if (!cl.history.length) {
+    el.innerHTML = '<p style="font-size:0.78rem;color:#9ca3af;">No resumes generated yet.</p>';
+    return;
+  }
+  el.innerHTML = '';
+  cl.history.forEach(h => {
+    const sel = h.id === cl.selectedResumeId;
+    const div = document.createElement('div');
+    div.className = 'hist-item' + (sel ? ' hist-selected' : '');
+    div.style.cursor = 'pointer';
+    div.onclick = () => clSelectResume(h.id);
+    div.innerHTML = `
+      <input type="radio" name="cl_resume_hist" value="${esc(h.id)}" ${sel?'checked':''}
+             style="accent-color:#1d4ed8;pointer-events:none;" />
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.8rem;font-weight:${sel?'600':'400'};color:#1f2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.filename.replace('.pdf',''))}</div>
+        <div style="font-size:0.68rem;color:#9ca3af;">${esc(h.timestamp)}</div>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function clSelectResume(id) {
+  cl.selectedResumeId = id;
+  clRenderHistory();
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+
+function clOpenModal()  { document.getElementById('cl-modal-overlay').classList.add('open'); }
+function clCloseModal() {
+  document.getElementById('cl-modal-overlay').classList.remove('open');
+  document.getElementById('cl-modal-body').innerHTML = '';
+}
+document.getElementById('cl-modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('cl-modal-overlay')) clCloseModal();
+});
+
+// ── Generation ────────────────────────────────────────────────────────────────
+
+async function clGenerate() {
+  clHideError();
+  document.getElementById('cl-recompile-error').style.display = 'none';
+
+  const apiKey        = document.getElementById('cl-api-key').value.trim();
+  const openaiApiKey  = document.getElementById('openai-api-key').value.trim();
+  const modelResearch = cl.modelResearch;
+  const modelWrite    = cl.modelWrite;
+  const jobDesc       = document.getElementById('cl-job-desc').value.trim();
+
+  if (!modelResearch) { clShowError('Select a research model in the Profile tab.'); return; }
+  if (!modelWrite)    { clShowError('Select a writing model in the Profile tab.'); return; }
+  if ((!isOpenAIModel(modelResearch) || !isOpenAIModel(modelWrite)) && !apiKey)
+    { clShowError('Anthropic API key required — set it in the Profile tab.'); return; }
+  if ((isOpenAIModel(modelResearch) || isOpenAIModel(modelWrite)) && !openaiApiKey)
+    { clShowError('OpenAI API key required for the selected model — set it in the Profile tab.'); return; }
+  if (!cl.selectedPromptId)  { clShowError('Select a prompt.'); return; }
+  if (!jobDesc)               { clShowError('Paste the job description.'); return; }
+
+  if (cl.resumeSrc === 'upload') {
+    if (!document.getElementById('cl-resume-file').files[0]) { clShowError('Upload your resume PDF.'); return; }
+  } else {
+    if (!cl.selectedResumeId) { clShowError('Select a resume from history.'); return; }
+  }
+
+  if (apiKey)       localStorage.setItem('cl_api_key',       apiKey);
+  if (openaiApiKey) localStorage.setItem('openai_api_key',   openaiApiKey);
+  localStorage.setItem('cl_model_research', modelResearch);
+  localStorage.setItem('cl_model_write', modelWrite);
+
+  const btn     = document.getElementById('cl-generate-btn');
+  const sp      = document.getElementById('cl-spinner');
+  const btnText = document.getElementById('cl-btn-text');
+  const stepEl  = document.getElementById('cl-step-indicator');
+  const resBox  = document.getElementById('cl-research-box');
+
+  const useCache = researchCache.job_desc && researchCache.job_desc === jobDesc;
+
+  btn.disabled = true; sp.style.display = 'block';
+  if (useCache) {
+    btnText.textContent = 'Step 1/2: Selecting experiences (cached research)…';
+    stepEl.textContent  = 'Skipping web search — using cached company research…';
+  } else {
+    btnText.textContent = 'Step 1/2: Researching company…';
+    stepEl.textContent  = 'Searching the web and selecting relevant experiences…';
+  }
+  stepEl.style.display = 'block';
+  resBox.style.display = 'none';
+
+  const stepTimer = setTimeout(() => {
+    btnText.textContent = 'Step 2/2: Writing cover letter…';
+    stepEl.textContent  = 'Drafting and compiling LaTeX…';
+  }, useCache ? 8000 : 20000);
+
+  try {
+    const fd = new FormData();
+    fd.append('api_key',        apiKey);
+    fd.append('openai_api_key', openaiApiKey);
+    fd.append('model_research', modelResearch);
+    fd.append('model_write',    modelWrite);
+    fd.append('prompt_id',      cl.selectedPromptId);
+    fd.append('job_description', jobDesc);
+    const candidateNote = (document.getElementById('cl-candidate-note')?.value || '').trim();
+    if (candidateNote) fd.append('candidate_note', candidateNote);
+
+    if (useCache) {
+      fd.append('cached_company_info', researchCache.company_info);
+    }
+
+    if (cl.resumeSrc === 'upload') {
+      fd.append('resume', document.getElementById('cl-resume-file').files[0]);
+    } else {
+      fd.append('resume_id', cl.selectedResumeId);
+    }
+
+    const res  = await fetch('/generate_cover_letter', { method:'POST', body: fd });
+    const data = await res.json();
+
+    if (!res.ok) { clShowError(data.error || 'Generation failed'); cl.pdfB64 = ''; return; }
+
+    // Show research summary
+    if (data.research) {
+      const r = data.research;
+      document.getElementById('cl-research-company').textContent  = r.company_info || '';
+      document.getElementById('cl-research-items').textContent    =
+        r.selected_item_names?.length ? 'Selected: ' + r.selected_item_names.join(' · ') : '';
+      document.getElementById('cl-research-rationale').textContent = r.selection_rationale || '';
+      resBox.style.display = 'block';
+
+      // Update cache if new research was done
+      if (!useCache && r.company_info) {
+        researchCache = { job_desc: jobDesc, company_info: r.company_info };
+        checkResearchCache();
+      }
+    }
+
+    if (data.latex) {
+      document.getElementById('cl-latex-output').value = data.latex;
+      document.getElementById('cl-output').style.display = 'block';
+      document.getElementById('cl-output').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    cl.pdfB64 = data.pdf_base64;
+
+  } catch(err) {
+    const msg = (err.message === 'Load failed' || err.message === 'Failed to fetch')
+      ? 'Connection lost — the server crashed or timed out. Check the terminal for errors and try again.'
+      : err.message;
+    clShowError(msg);
+  } finally {
+    clearTimeout(stepTimer);
+    btn.disabled = false; sp.style.display = 'none';
+    btnText.textContent = 'Generate Cover Letter';
+    stepEl.style.display = 'none';
+  }
+}
+
+async function clRecompile(btn) {
+  const latex   = document.getElementById('cl-latex-output').value.trim();
+  const errorEl = document.getElementById('cl-recompile-error');
+  errorEl.style.display = 'none';
+  if (!latex) return;
+  const orig = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Compiling…';
+  try {
+    const res  = await fetch('/recompile_cover_letter', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({latex}) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Compilation failed');
+    cl.pdfB64 = data.pdf_base64;
+    btn.textContent = 'Compiled ✓';
+    setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 1500);
+  } catch(err) {
+    errorEl.textContent = err.message; errorEl.style.display = 'block';
+    btn.textContent = orig; btn.disabled = false;
+  }
+}
+
+function clDownloadPdf() {
+  if (!cl.pdfB64) { alert('No PDF available. Generate or recompile first.'); return; }
+  const filename = (document.getElementById('cl-filename').value.trim() || 'cover_letter') + '.pdf';
+  b64Download(cl.pdfB64, filename);
+}
+
+// ── Placeholder chips ─────────────────────────────────────────────────────────
+
+function chipDrag(e, placeholder) {
+  e.dataTransfer.setData('text/plain', placeholder);
+  e.dataTransfer.effectAllowed = 'copy';
+}
+
+function chipInsert(taId, placeholder) {
+  insertAtCursor(document.getElementById(taId), placeholder);
+}
+
+function insertAtCursor(ta, text) {
+  const start = ta.selectionStart ?? ta.value.length;
+  const end   = ta.selectionEnd   ?? start;
+  ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+  ta.selectionStart = ta.selectionEnd = start + text.length;
+  ta.focus();
+}
+
+function setupChipDrop(taId) {
+  const ta = document.getElementById(taId);
+  ta.addEventListener('dragover', e => e.preventDefault());
+  ta.addEventListener('drop', e => {
+    const text = e.dataTransfer.getData('text/plain');
+    if ([PH_RESUME, PH_JOB, PH_RESEARCH, PH_SELDESCS].includes(text)) {
+      e.preventDefault();
+      insertAtCursor(ta, text);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════ APP Q&A TAB
+
+const qa = {
+  resumeSrc: 'upload',
+  selectedResumeId: null,
+};
+
+function qaSetResumeSrc(src) {
+  qa.resumeSrc = src;
+  document.getElementById('qa-src-btn-upload').className  = 'src-toggle-btn' + (src === 'upload'  ? ' active' : '');
+  document.getElementById('qa-src-btn-history').className = 'src-toggle-btn' + (src === 'history' ? ' active' : '');
+  document.getElementById('qa-src-upload').style.display  = src === 'upload'  ? 'block' : 'none';
+  document.getElementById('qa-src-history').style.display = src === 'history' ? 'block' : 'none';
+}
+
+function qaSelectResume(id) {
+  qa.selectedResumeId = id;
+  qaRenderHistory();
+}
+
+function qaRenderHistory() {
+  const el = document.getElementById('qa-history-list');
+  if (!cl.history.length) {
+    el.innerHTML = '<p style="font-size:0.78rem;color:#9ca3af;">No resumes generated yet.</p>';
+    return;
+  }
+  el.innerHTML = '';
+  cl.history.forEach(h => {
+    const sel = h.id === qa.selectedResumeId;
+    const div = document.createElement('div');
+    div.className = 'hist-item' + (sel ? ' hist-selected' : '');
+    div.style.cursor = 'pointer';
+    div.onclick = () => qaSelectResume(h.id);
+    div.innerHTML = `
+      <input type="radio" name="qa_resume_hist" value="${esc(h.id)}" ${sel?'checked':''}
+             style="accent-color:#1d4ed8;pointer-events:none;" />
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.8rem;font-weight:${sel?'600':'400'};color:#1f2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.filename.replace('.pdf',''))}</div>
+        <div style="font-size:0.68rem;color:#9ca3af;">${esc(h.timestamp)}</div>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function checkQACache() {
+  const jd    = document.getElementById('qa-job-desc').value.trim();
+  const badge = document.getElementById('qa-cache-badge');
+  badge.style.display = (jd && jd === researchCache.job_desc) ? 'inline-flex' : 'none';
+}
+
+function goToQA() {
+  switchTab('qa');
+  // Pre-fill job description from whichever tab was active
+  const recJD = document.getElementById('rec-job-desc').value.trim();
+  const clJD  = document.getElementById('cl-job-desc').value.trim();
+  const jd    = clJD || recJD;
+  if (jd) {
+    document.getElementById('qa-job-desc').value = jd;
+    checkQACache();
+  }
+  // Auto-select latest resume from history
+  if (cl.history.length) {
+    qaSetResumeSrc('history');
+    qaSelectResume(cl.history[0].id);
+  }
+}
+
+async function qaGenerate() {
+  const errEl = document.getElementById('qa-error-box');
+  errEl.style.display = 'none';
+
+  const apiKey       = document.getElementById('cl-api-key').value.trim();
+  const openaiApiKey = document.getElementById('openai-api-key').value.trim();
+  const modelResearch = cl.modelResearch;
+  const modelWrite    = cl.modelWrite;
+  const jobDesc    = document.getElementById('qa-job-desc').value.trim();
+  const questions  = document.getElementById('qa-questions').value.trim();
+
+  if (!modelResearch) { errEl.textContent = 'Select a research model in the Profile tab.'; errEl.style.display = 'block'; return; }
+  if (!modelWrite)    { errEl.textContent = 'Select a writing model in the Profile tab.';  errEl.style.display = 'block'; return; }
+  if ((!isOpenAIModel(modelResearch) || !isOpenAIModel(modelWrite)) && !apiKey)
+    { errEl.textContent = 'Anthropic API key required — set it in the Profile tab.'; errEl.style.display = 'block'; return; }
+  if ((isOpenAIModel(modelResearch) || isOpenAIModel(modelWrite)) && !openaiApiKey)
+    { errEl.textContent = 'OpenAI API key required — set it in the Profile tab.'; errEl.style.display = 'block'; return; }
+  if (!jobDesc)   { errEl.textContent = 'Paste the job description.'; errEl.style.display = 'block'; return; }
+  if (!questions) { errEl.textContent = 'Paste the questions to answer.'; errEl.style.display = 'block'; return; }
+
+  if (qa.resumeSrc === 'upload') {
+    if (!document.getElementById('qa-resume-file').files[0]) { errEl.textContent = 'Upload your resume PDF.'; errEl.style.display = 'block'; return; }
+  } else {
+    if (!qa.selectedResumeId) { errEl.textContent = 'Select a resume from history.'; errEl.style.display = 'block'; return; }
+  }
+
+  const useCache = researchCache.job_desc && researchCache.job_desc === jobDesc;
+
+  const btn     = document.getElementById('qa-generate-btn');
+  const sp      = document.getElementById('qa-spinner');
+  const btnText = document.getElementById('qa-btn-text');
+  const stepEl  = document.getElementById('qa-step-indicator');
+  const resBox  = document.getElementById('qa-research-box');
+
+  btn.disabled = true; sp.style.display = 'block';
+  if (useCache) {
+    btnText.textContent = 'Step 1/2: Selecting experiences (cached research)…';
+    stepEl.textContent  = 'Skipping web search — using cached company research…';
+  } else {
+    btnText.textContent = 'Step 1/2: Researching company…';
+    stepEl.textContent  = 'Searching the web and selecting relevant experiences…';
+  }
+  stepEl.style.display = 'block';
+  resBox.style.display = 'none';
+  document.getElementById('qa-output').style.display = 'none';
+
+  const stepTimer = setTimeout(() => {
+    btnText.textContent = 'Step 2/2: Answering questions…';
+    stepEl.textContent  = 'Writing tailored answers…';
+  }, useCache ? 8000 : 20000);
+
+  try {
+    const fd = new FormData();
+    fd.append('api_key',        apiKey);
+    fd.append('openai_api_key', openaiApiKey);
+    fd.append('model_research', modelResearch);
+    fd.append('model_write',    modelWrite);
+    fd.append('job_description', jobDesc);
+    fd.append('questions',       questions);
+    const note = (document.getElementById('qa-candidate-note')?.value || '').trim();
+    if (note) fd.append('candidate_note', note);
+    if (useCache) fd.append('cached_company_info', researchCache.company_info);
+
+    if (qa.resumeSrc === 'upload') {
+      fd.append('resume', document.getElementById('qa-resume-file').files[0]);
+    } else {
+      fd.append('resume_id', qa.selectedResumeId);
+    }
+
+    const res  = await fetch('/generate_app_answers', { method: 'POST', body: fd });
+    const data = await res.json();
+
+    if (!res.ok) { errEl.textContent = data.error || 'Generation failed'; errEl.style.display = 'block'; return; }
+
+    if (data.research) {
+      const r = data.research;
+      document.getElementById('qa-research-company').textContent = r.company_info || '';
+      document.getElementById('qa-research-items').textContent   =
+        r.selected_item_names?.length ? 'Selected: ' + r.selected_item_names.join(' · ') : '';
+      resBox.style.display = 'block';
+      if (!useCache && r.company_info) {
+        researchCache = { job_desc: jobDesc, company_info: r.company_info };
+        checkResearchCache();
+        checkQACache();
+      }
+    }
+
+    document.getElementById('qa-answers-output').value = data.answers || '';
+    document.getElementById('qa-output').style.display = 'block';
+    document.getElementById('qa-output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch(err) {
+    const msg = (err.message === 'Load failed' || err.message === 'Failed to fetch')
+      ? 'Connection lost — the server crashed or timed out.'
+      : err.message;
+    errEl.textContent = msg; errEl.style.display = 'block';
+  } finally {
+    clearTimeout(stepTimer);
+    btn.disabled = false; sp.style.display = 'none';
+    btnText.textContent = 'Answer Questions';
+    stepEl.style.display = 'none';
+  }
+}
+
+function qaCopy(btn) {
+  const ta = document.getElementById('qa-answers-output');
+  navigator.clipboard.writeText(ta.value).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════ EXPERIENCES
+
+var allExperiences = [];
+
+async function loadExperiences() {
+  try {
+    const res  = await fetch('/api/experiences');
+    const data = await res.json();
+    allExperiences = data.experiences;
+    renderProfileExperiences();
+  } catch(e) {
+    const el = document.getElementById('profile-exp-list');
+    if (el) el.innerHTML = '<p style="font-size:0.78rem;color:#dc2626;">Failed to load experiences.</p>';
+  }
+}
+
+function renderProfileExperiences() {
+  const el = document.getElementById('profile-exp-list');
+  if (!el) return;
+  el.innerHTML = '';
+  allExperiences.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'cl-item';
+    div.innerHTML = `
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.8rem;font-weight:500;color:#1f2937;">${esc(e.name)}</div>
+        <div style="font-size:0.68rem;color:#9ca3af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc((e.description||'').substring(0,80))}…</div>
+      </div>
+      <button type="button" class="cl-icon-btn" onclick="openEditExperience('${esc(e.id)}')" title="Edit description">✏</button>`;
+    el.appendChild(div);
+  });
+}
+
+function openEditExperience(id) {
+  const e = allExperiences.find(x => x.id === id); if (!e) return;
+  document.getElementById('cl-modal-body').innerHTML = `
+    <h3 style="font-weight:700;font-size:0.95rem;color:#111827;margin-bottom:0.25rem;">${esc(e.name)}</h3>
+    <p style="font-size:0.72rem;color:#9ca3af;margin-bottom:1rem;">Name and dates are fixed. Edit the description used for cover letter generation.</p>
+    <span class="label">Description (plain text, used for cover letter generation)</span>
+    <textarea id="exp-desc-input" rows="8" class="course-ta" style="resize:vertical;">${esc(e.description||'')}</textarea>
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem;">
+      <button onclick="clCloseModal()" class="preset-btn">Cancel</button>
+      <button onclick="saveExperience('${esc(id)}')" class="preset-btn" style="color:#1d4ed8;border-color:#93c5fd;font-weight:600;">Save</button>
+    </div>`;
+  clOpenModal();
+}
+
+async function saveExperience(id) {
+  const description = document.getElementById('exp-desc-input').value.trim();
+  try {
+    const res  = await fetch('/api/experiences', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ id, description }),
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.error || 'Save failed'); return; }
+    allExperiences = data.experiences;
+    renderProfileExperiences();
+    clCloseModal();
+  } catch(e) { alert('Save failed: ' + e.message); }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+
+loadProjects();
+loadExperiences();
+clInit();
+
+// ═══════════════════════════════════════════════════════ DEFAULT RESUME LATEX
+
+let _defaultLatexLoaded = false;
+
+async function loadDefaultResumeLaTeX() {
+  if (_defaultLatexLoaded) return;
+  const ta = document.getElementById('default-resume-latex-ta');
+  try {
+    const res  = await fetch('/api/default_resume_latex');
+    const data = await res.json();
+    ta.value = data.latex || '';
+    _defaultLatexLoaded = true;
+  } catch (e) {
+    ta.value = '// Error loading file';
+  }
+}
+
+async function saveDefaultResumeLaTeX() {
+  const ta     = document.getElementById('default-resume-latex-ta');
+  const btn    = document.getElementById('save-default-latex-btn');
+  const status = document.getElementById('save-default-latex-status');
+
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  status.style.display = 'none';
+
+  try {
+    const res  = await fetch('/api/default_resume_latex', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({latex: ta.value}),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      status.textContent = 'Saved.';
+      status.style.color = '#16a34a';
+    } else {
+      status.textContent = data.error || 'Error saving.';
+      status.style.color = '#dc2626';
+    }
+  } catch (e) {
+    status.textContent = 'Network error.';
+    status.style.color = '#dc2626';
+  }
+
+  status.style.display = 'block';
+  btn.disabled = false;
+  btn.textContent = 'Save';
+  setTimeout(() => { status.style.display = 'none'; }, 3000);
+}
+</script>
+</body>
+</html>

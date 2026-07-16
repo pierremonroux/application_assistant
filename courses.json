@@ -1,0 +1,10 @@
+{
+  "graduate": {
+    "Set A": "Algorithms, Machine Learning, Databases, Distributed Systems, Statistics",
+    "Set B": "Deep Learning, Natural Language Processing, Data Mining, Cloud Computing"
+  },
+  "undergraduate": {
+    "Set A": "Linear Algebra, Probability, Statistics, Software Engineering, Data Structures",
+    "Set B": "Operating Systems, Networks, Web Development, Numerical Methods"
+  }
+}

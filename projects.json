@@ -1,0 +1,48 @@
+{
+  "projects": [
+    {
+      "id": "job_tracker",
+      "name": "Job Application Tracker",
+      "sort_date": "2026-05",
+      "date_display": "May 2026",
+      "skills": ["Python", "Flask", "SQLite"],
+      "items": [
+        "Built a local web app to track applications, interviews, contacts, and follow-up reminders with searchable notes and CSV export."
+      ],
+      "description": "A local Flask app for managing job applications, interview stages, contacts, notes, and follow-up reminders."
+    },
+    {
+      "id": "churn_prediction",
+      "name": "Customer Churn Prediction",
+      "sort_date": "2026-03",
+      "date_display": "Mar 2026",
+      "skills": ["Python", "Pandas", "scikit-learn"],
+      "items": [
+        "Trained classification models on an imbalanced dataset, improving recall by 18\\% after feature engineering and threshold tuning."
+      ],
+      "description": "A supervised learning project for predicting customer churn on imbalanced tabular data."
+    },
+    {
+      "id": "ops_dashboard",
+      "name": "Operations Dashboard",
+      "sort_date": "2026-01",
+      "date_display": "Jan 2026",
+      "skills": ["Python", "SQL", "Plotly"],
+      "items": [
+        "Created an interactive dashboard for operational KPIs, reducing weekly reporting time from 3 hours to 20 minutes."
+      ],
+      "description": "A dashboard project connecting SQL extracts to interactive charts for repeated operational reporting."
+    },
+    {
+      "id": "nlp_search",
+      "name": "Semantic Document Search",
+      "sort_date": "2025-11",
+      "date_display": "Nov 2025",
+      "skills": ["Python", "Embeddings", "FastAPI"],
+      "items": [
+        "Implemented embedding-based document retrieval with a FastAPI endpoint and evaluated search quality on 250 labeled queries."
+      ],
+      "description": "A semantic search prototype using embeddings, API serving, and labeled query evaluation."
+    }
+  ]
+}
